@@ -68,11 +68,15 @@ def update(pair):
 def news(t):
     out=[]
     try:
-        xml=get('https://feeds.finance.yahoo.com/rss/2.0/headline?s='+t+'&region=US&lang=en-US')
+        provider='Yahoo'
+        try:xml=get('https://feeds.finance.yahoo.com/rss/2.0/headline?s='+t+'&region=US&lang=en-US')
+        except Exception:
+            provider='Google News'
+            xml=get('https://news.google.com/rss/search?q='+t+'+stock+when:7d&hl=en-US&gl=US&ceid=US:en')
         for x in ET.fromstring(xml).iter('item'):
             dt=parsedate_to_datetime(x.findtext('pubDate')).astimezone(tz)
             if now-timedelta(days=7)<=dt<=now and x.findtext('link','').startswith('https://'):
-                out.append([t,clean(x.findtext('title')),clean(x.findtext('description'))[:260],x.findtext('link'),dt.strftime('%m-%d %H:%M')+' ET · Yahoo'])
+                out.append([t,clean(x.findtext('title')),clean(x.findtext('description'))[:260],x.findtext('link'),dt.strftime('%m-%d %H:%M')+' ET · '+provider])
     except Exception as e:print(t,'新闻不可用',e)
     return out[:6]
 def refresh(d):
@@ -80,6 +84,9 @@ def refresh(d):
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(update,d['stocks'].items()))
         d['news']=[x for group in pool.map(news,d['stocks']) for x in group]
+    if not d['news'] and now.date().isoformat()<='2026-12-22':
+        d['news']=json.loads(Path('snapshot.json').read_text())['news']
+        for row in d['news']:row[4]='12-16 快照 · '+row[4]
     d['hot']=[]
     try:
         for x in json.loads(get('https://apewisdom.io/api/v1.0/filter/all-stocks/page/1'))['results']:
