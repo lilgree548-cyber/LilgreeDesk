@@ -10,7 +10,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: market-pages
+  group: cn-market-pages
   cancel-in-progress: false
 jobs:
   build:
@@ -24,13 +24,13 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: cache.json
-          key: market-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: market-
+          key: cn-market-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cn-market-
       - run: python refresh.py
       - uses: actions/cache/save@v4
         with:
           path: cache.json
-          key: market-${{ github.run_id }}-${{ github.run_attempt }}
+          key: cn-market-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
