@@ -1,0 +1,129 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lilgree · 美股观察室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e17;color:#eef3ff;font:14px system-ui;font-variant-numeric:tabular-nums}main{max-width:1600px;margin:auto;padding:20px 3%}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:4px 0 20px}strong{font-size:21px;letter-spacing:2px}small,p,footer{color:#95a8c2;font-size:12px;line-height:1.8}em,a{font-style:normal;color:#6bb6ff;text-decoration:none}button,input,select{border:1px solid #27374c;color:#adbed6;background:#101c2d;padding:7px 10px;border-radius:6px;cursor:pointer}button:hover,.on,tr:hover{background:#1a3454;color:#fff}.box,article{background:#0f1928;border:1px solid #203047;border-radius:12px;padding:17px;min-width:0}#indices,.layout,.metrics{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}article{cursor:pointer}article:hover{border-color:#599bff}article b{font-size:20px}article svg{float:right;width:42%;height:48px}.layout{grid-template-columns: minmax(295px, .94fr) 2.15fr minmax(245px,.8fr);margin:14px 0}.up{color:#31d6ad}.dn{color:#ff7181}h2{font-size:15px;margin:0 0 14px}h1{font-size:30px;margin:8px 0}table{font-size:13px;width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:10px 4px;border-bottom:1px solid #1c2a3d}th{color:#899fbd;font-weight:500}td:first-child,th:first-child{text-align:left}tr{cursor:pointer}.scroll{overflow:auto;max-height:615px}input{width:45%}.metrics{border-top:1px solid #24344b;padding-top:14px}.metrics b{display:block;margin-top:4px;font-size:15px}#chart{width:100%;display:block;touch-action:pan-y}#ohlc{font:12px monospace;min-height:30px;margin-top:15px}#feed{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-height:460px;overflow:auto}#feed div{border-top:1px solid #24344b;padding:12px 0;overflow-wrap:anywhere}#feed a{display:block;font-size:15px;color:white;margin-top:8px;font-weight:600}#feed a:hover{color:#6bb6ff}footer{padding:14px 0}#heat td{padding:11px 3px}#heat{max-height:540px;overflow:auto}nav{margin-top:12px}#status{color:#ffcb77}
+@media(max-width:1150px){.layout{grid-template-columns:300px 1fr}.layout aside{grid-column:span 2}#heat{max-height:225px}#feed{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.layout,#feed{display:flex;flex-direction:column}.center{order:-1}#indices{grid-template-columns:1fr 1fr}.scroll{max-height:280px}.metrics{grid-template-columns:repeat(3,1fr)}article,.box{padding:12px}article svg{display:none}article b{font-size:17px}}
+
+#brief{margin:12px 0;background:linear-gradient(115deg,#122c43,#101926);border-left:3px solid #44d7bb}
+#brief b{font-size:17px}#brief p{font-size:14px;margin:7px 0 0;color:#c6d8ee}
+#journal{margin:14px 0;display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+textarea{width:100%;border:1px solid #334762;border-radius:8px;background:#081220;color:white;resize:vertical;padding:12px;font:14px system-ui}
+#posts{max-height:250px;overflow:auto}#posts p{font-size:14px;white-space:pre-wrap}#posts b{display:block;margin-top:7px}
+#alert{color:#fbc378}#analysis{margin:12px 0;line-height:1.85;color:#bbd3eb}
+@media(max-width:800px){#journal{grid-template-columns:1fr}#chart{min-height:190px}}
+</style>
+<main><header><strong><em>◩ LILGREE</em>　<small>美股观察室</small></strong><small id=status></small><button onclick="downloadCSV()">↓ 导出近五日 CSV</button></header>
+<div id=alert></div><div id=indices></div><section class=box id=brief></section><section class=layout>
+<div class=box><h2>行情排行　<small id=breadth></small></h2><div class=line><input id=query placeholder="代码 / 行业 / 名称"><select id=sort><option value=w>五日涨幅 ↓</option><option value=l>五日跌幅 ↓</option><option value=d>单日涨幅 ↓</option><option value=v>相对量 ↓</option><option value=c>市值 ↓</option></select></div><nav><button id=watch>☆ 我的自选</button><select id=screen><option value="">全部形态</option><option value="break">放量突破</option><option value="strong">跑赢 SPY</option><option value="risk">高波动</option></select></nav><div class=scroll id=list></div></div>
+<div class="box center"><div class=line><b id=label></b><a id=source target=_blank></a></div><h1 id=price></h1><small id=summary></small><nav><div id=ranges></div><div><button id=candle>K 线</button> <button id=trend>走势</button></div></nav><div id=ohlc></div><svg viewBox="0 0 660 370" id=chart></svg><div class=metrics id=stats></div><div id=analysis></div><button id=star></button> <a id=sec target=_blank rel=noopener>SEC 公告 ↗</a><p id=note></p></div>
+<aside class=box><h2>社区热度　<small>24H · Reddit</small></h2><div id=heat></div><p>提及次数与前一日对比。热度不代表看多。蓝色代码可切换行情。</p><a href="https://apewisdom.io/" target=_blank>ApeWisdom ↗</a></aside></section>
+<section id=journal><div class=box><h2>个人动态　<small>公开复盘 · 美东日期</small></h2><div id=posts></div></div>
+<div class=box><h2 id=notetitle></h2><textarea id=memo rows=4 maxlength=5000 placeholder="观察依据、失效条件、下次验证时间…"></textarea><div class=line><small id=saved></small><button id=exportNote>导出草稿</button></div></div></section>
+<section class=box><header><b>一周焦点　<small>新闻与社区讨论</small></b><div><button id=all>全部</button> <button id=only>当前标的</button> <button id=forum>社区</button></div></header><div id=feed></div></section>
+<footer><details><summary>查看筛选条件与计算口径</summary>放量突破指收盘超过此前 20 日最高价且相对量 ≥ 1.5。高波动指 ATR14 占收盘价 ≥ 4%。阈值为观察用自定义值。ATR14 和 RSI14 采用 Wilder 平滑，起点受历史窗口影响。相对强弱是同一五日区间相对 SPY 的收益差。最大回撤按近 20 个收盘价计算。样本统计排除 ETF、缓存以及日期与 SPY 不一致的股票。标有缓存的标的未成功刷新。以上指标不构成买卖建议。</details>常规时段日线 · 美东日期 · USD · 绿涨红跌 · B = 十亿，T = 万亿。五日涨跌按倒数第六根日线收盘至最新收盘计算，不计分红。相对量 = 最新成交量 ÷ 此前五日均量。区间高低点仅供复盘。市值为页面采集时的近似值。ETF 显示基金价格。<br>以各标的最后交易日为准，个人自选与草稿仅存在当前浏览器。不同源可能有延迟或复权差异，交易前请核对券商报价与公司公告。社区观点未经核实。</footer></main>
+<script>
+const D=__DATA__,S=D.stocks,$=id=>document.getElementById(id),E=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=x=>x.toFixed(2),pct=x=>'<span class="'+(x>=0?'up':'dn')+'">'+(x>0?'+':'')+money(x)+'%</span>',avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+let key='NVDA',period=5,lineMode=false,filter='all'
+for(let s of Object.values(S)){
+ let b=s.b,p=b.at(-1)[4];Object.assign(s,{p,w:100*(p/b.at(-6)[4]-1),d:100*(p/b.at(-2)[4]-1),v:b.at(-1)[5]/avg(b.slice(-6,-1).map(x=>x[5])),c:s.cap?parseFloat(s.cap)*({T:1000,B:1,M:.001}[s.cap.at(-1)]):0})
+}
+const keys=Object.keys(S),eq=keys.filter(t=>S[t].sector!='ETF'),dates=keys.map(t=>S[t].b.at(-1)[0]).sort()
+$('status').innerText='快照 '+D.date+'  ·  '+(dates[0]==dates.at(-1)?'行情截至 '+dates[0]+' ET':'行情日期不齐，请逐只核对')+'  |  USD'
+$('breadth').innerText=eq.length+' 股 · '+eq.filter(t=>S[t].w>0).length+' 只五日上涨'
+function choose(t){key=t;render();if(window.innerWidth<801)document.querySelector('.center').scrollIntoView()}
+$('indices').innerHTML=['SPY','QQQ','DIA','IWM'].map(t=>{
+ let s=S[t],a=s.b.slice(-10).map(x=>x[4]),lo=Math.min(...a),hi=Math.max(...a)
+ return '<article onclick="choose(\''+t+'\')"><svg viewBox="0 0 115 48"><polyline fill="none" stroke="'+(s.w>=0?'#31d6ad':'#ff7181')+'" stroke-width="2.2" points="'+a.map((x,i)=>i*12+','+(44-39*(x-lo)/(hi-lo||1))).join(' ')+'"/></svg><small>'+s.name+' · '+t+(s.stale?' 缓存':'')+'</small><br><b>'+money(s.p)+'</b><br>5D　'+pct(s.w)+'</article>'
+}).join('')
+function table(head,rows){return '<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+function rank(){
+ let f=$('sort').value,q=$('query').value.trim().toUpperCase()
+ $('list').innerHTML=table(['标的','收盘','日涨跌',f=='v'?'相对量':f=='c'?'市值':'五日'],keys.filter(t=>matches(t)&&(t+S[t].name+S[t].sector).toUpperCase().includes(q)).sort((a,b)=>f=='l'?S[a].w-S[b].w:S[b][f]-S[a][f]).map(t=>{
+ let s=S[t];return '<tr class="'+(key==t?'on':'')+'" onclick="choose(\''+t+'\')"><td><b>'+t+'</b><br><small>'+(s.stale?'缓存 ': '')+s.name+'</small></td><td>'+money(s.p)+'</td><td>'+pct(s.d)+'</td><td>'+(f=='v'?money(s.v)+'×':f=='c'?s.cap||'—':pct(s.w))+'</td></tr>'}))
+ if(!keys.some(t=>matches(t)&&(t+S[t].name+S[t].sector).toUpperCase().includes(q)))$('list').innerHTML='<p>没有匹配标的，请更换筛选条件或添加自选。</p>'
+}
+$('query').oninput=$('sort').onchange=rank
+$('heat').innerHTML=D.hot.length?table(['代码','提及','变化'],D.hot.slice(0,30).map(([t,n,p])=>'<tr><td>'+(keys.includes(t)?'<a href="#" onclick="choose(\''+t+'\');return false">'+t+'</a>':E(t))+'</td><td>'+E(n)+'</td><td>'+(isFinite(parseFloat(p))?pct(parseFloat(p)): '—')+'</td></tr>')):'暂无数据'
+function feed(){
+ for(let f of ['all','only','forum']){$(f).className=filter==f?'on':'';$(f).onclick=()=>{filter=f;feed()}}
+ $('feed').innerHTML=D.news.filter(x=>filter=='all'||(filter=='only'?x[0].split(' ').includes(key):x[4].includes('Reddit'))).map(([t,h,p,u,m])=>'<div><small><em>'+E(t)+'</em>　'+E(m)+'</small><a target=_blank rel=noopener href="'+E(u)+'">'+E(h)+' ↗</a><p>'+E(p)+'</p></div>').join('')||'本次没有匹配内容'
+}
+function render(){
+ rank();feed();extra()
+ let s=S[key],b=s.b,a=b.slice(-period),w=b.slice(-5),last=b.at(-1),high=x=>Math.max(...x.map(r=>r[2])),low=x=>Math.min(...x.map(r=>r[3])),ma=(n,i=b.length)=>avg(b.slice(i-n,i).map(r=>r[4]))
+ $('label').innerText=key+'  /  '+s.name+' · '+s.sector+(s.stale?' · 缓存':'')
+ $('source').href=s.source==='Yahoo Finance'?'https://finance.yahoo.com/quote/'+key+'/history/':s.url+'history/'
+ $('source').innerText=(s.source||'Stock Analysis')+' ↗'
+ $('price').innerHTML='$'+money(s.p)+'　<small>当日 </small>'+pct(s.d)
+ $('summary').innerHTML=last[0]+' ET　五日 '+pct(s.w)+'　相对 SPY '+(aligned(key)?money(s.w-S.SPY.w)+' 个百分点':'—')+'　<span style="color:#f2ba55">MA5</span>　<em>MA10</em>'
+ $('ranges').innerHTML=[5,10,20,30].filter(n=>n<=b.length).map(n=>'<button class="'+(period==n?'on':'')+'" onclick="period='+n+';render()">'+n+' 日</button>').join(' ')
+ $('candle').className=lineMode?'':'on';$('trend').className=lineMode?'on':''
+ let series=n=>a.map((r,i)=>b.length-a.length+i+1>=n?ma(n,b.length-a.length+i+1):null)
+ let m=series(5),l=series(10),vals=[...m,...l,low(a),high(a)].filter(Boolean),bot=Math.min(...vals),top=Math.max(...vals),step=578/a.length,X=i=>10+(i+.5)*step,Y=v=>245-222*(v-bot)/(top-bot||1),vol=Math.max(...a.map(r=>r[5])),width=Math.min(38,step*.58)
+ let svg='',path=(v,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+v.map((p,i)=>p?X(i)+','+Y(p):'').join(' ')+'"/>',txt=(x,y,t)=>'<text x="'+x+'" y="'+y+'" fill="#94aaca" font-size="13">'+t+'</text>'
+ for(let i=0;i<=4;i++){let v=bot+(top-bot)*i/4;svg+='<path d="M8 '+Y(v)+'h580" stroke="#253448"/>'+txt(593,Y(v)+4,money(v))}
+ svg+=txt(10,275,'VOL  /  成交量')
+ a.forEach(([date,o,h,l,c,v],i)=>{
+ let x=X(i),color=c>=o?'#31d6ad':'#ff7181',vh=55*v/vol
+ let rect=(y,height)=>'<rect x="'+(x-width/2)+'" y="'+y+'" width="'+width+'" height="'+height+'" fill="'+color+'"/>'
+ if(!lineMode)svg+='<path d="M'+x+' '+Y(h)+'V'+Y(l)+'" stroke="'+color+'" stroke-width="1.6"/>'+rect(Y(Math.max(o,c)),Math.max(1.5,Math.abs(Y(o)-Y(c))))
+ svg+='<g opacity=".62">'+rect(340-vh,vh)+'</g>'
+ if(i%Math.ceil(a.length/6)==0)svg+=txt(x-16,363,date.slice(5))
+ })
+ $('chart').innerHTML=svg+(lineMode?path(a.map(r=>r[4]),'#4de5cd'):'')+path(m,'#f2ba55')+path(l,'#6bb6ff')+'<path id="cursor" stroke="#8494ad" stroke-dasharray="4 5"/>'
+ function hover(i){let [d,o,h,l,c,v]=a[i];$('ohlc').innerText=d+'   开 '+money(o)+'   高 '+money(h)+'   低 '+money(l)+'   收 '+money(c)+'   量 '+money(v/1e6)+'M';$('cursor').setAttribute('d','M'+X(i)+' 10V342')}
+ hover(a.length-1)
+ $('chart').onpointermove=e=>{let r=$('chart').getBoundingClientRect();hover(Math.max(0,Math.min(a.length-1,Math.floor(((e.clientX-r.left)*660/r.width-10)/step))))}
+ $('chart').onpointerleave=()=>hover(a.length-1)
+ $('stats').innerHTML=Object.entries({'市值 USD':s.cap||'—','成交量':money(last[5]/1e6)+'M','相对量':money(s.v)+'×','五日振幅':money(100*(high(w)-low(w))/b.at(-6)[4])+'%','五日最高':money(high(w)),'五日最低':money(low(w)),MA5:money(ma(5)),MA10:b.length>=10?money(ma(10)):'—'}).map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')
+ $('note').innerText='收盘'+(s.p>=ma(5)?'高于':'低于')+'五日均线 '+money(Math.abs(s.p/ma(5)-1)*100)+'%，成交量较前五日均量'+(s.v>=1?'增加':'减少')+money(Math.abs(s.v-1)*100)+'%。'
+}
+$('candle').onclick=()=>{lineMode=false;render()};$('trend').onclick=()=>{lineMode=true;render()}
+function downloadCSV(){
+ let rows=['Ticker,DateET,Open,High,Low,Close,Volume',...keys.flatMap(t=>S[t].b.slice(-5).map(r=>[t,...r].join(',')))]
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='USDesk-5D.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function get(k){try{return localStorage.getItem('lg2:'+k)||''}catch{return ''}}
+function put(k,v){try{localStorage.setItem('lg2:'+k,v);return true}catch{return false}}
+let stars=new Set(get('stars').split(',').filter(t=>keys.includes(t))),watch=false
+function aligned(t){return !S[t].stale&&!S.SPY.stale&&S[t].b.slice(-6).every((r,i)=>r[0]===S.SPY.b.slice(-6)[i][0])}
+for(const s of Object.values(S)){
+ let b=s.b,g=0,l=0,tr=0,peak=0,dd=0
+ for(let i=1;i<b.length;i++){
+ let [,o,h,low,c]=b[i],prev=b[i-1][4],d=c-prev,n=Math.min(i,14)
+ g+=(Math.max(0,d)-g)/n;l+=(Math.max(0,-d)-l)/n
+ tr+=(Math.max(h-low,Math.abs(h-prev),Math.abs(low-prev))-tr)/n
+ }
+ for(let r of b.slice(-20)){peak=Math.max(peak,r[4]);dd=Math.min(dd,r[4]/peak-1)}
+ Object.assign(s,{rsi:g+l?100*g/(g+l):50,atr:tr/s.p*100,dd:dd*100,prior:Math.max(...b.slice(-21,-1).map(r=>r[2])),ma20:avg(b.slice(-20).map(r=>r[4]))})
+ s.breakout=s.p>s.prior&&s.v>=1.5
+}
+function matches(t){
+ let s=S[t],f=$('screen').value
+ if(watch&&!stars.has(t))return false
+ if(!f)return true
+ return aligned(t)&&(f=='break'?s.breakout:f=='strong'?s.w>S.SPY.w:s.atr>=4)
+}
+$('screen').onchange=rank
+$('watch').onclick=()=>{watch=!watch;$('watch').className=watch?'on':'';rank()}
+$('star').onclick=()=>{stars.has(key)?stars.delete(key):stars.add(key);extra();if(!put('stars',[...stars].join(',')))$('saved').innerText='自选仅本次有效';rank()}
+const pool=eq.filter(aligned).sort((a,b)=>S[b].w-S[a].w),best=pool[0],worst=pool.at(-1)
+$('breadth').innerText=pool.length+' 股同日 · '+pool.filter(t=>S[t].w>0).length+' 只五日上涨'
+$('brief').innerHTML=pool.length?'<div class=line><b>收盘观察　<em>'+S.SPY.b.at(-1)[0]+'</em></b><small>自动统计 · '+pool.length+' / '+eq.length+' 只样本 · 非全市场</small></div><p>近五日，'+pool.filter(t=>S[t].w>S.SPY.w).length+' 只跑赢 SPY，'+pool.filter(t=>S[t].p>S[t].ma20).length+' 只站上 20 日均线。领涨 <button onclick="choose(\''+best+'\')">'+best+' '+pct(S[best].w)+'</button>　末位 <button onclick="choose(\''+worst+'\')">'+worst+' '+pct(S[worst].w)+'</button>　放量突破 '+pool.filter(t=>S[t].breakout).length+' 只。</p>':'缺少同日基准，样本统计已暂停。'
+if(Date.now()-Date.parse(dates.at(-1)+'T21:00:00Z')>86400000*3||keys.some(t=>S[t].stale))$('alert').innerText='部分行情使用缓存或已超过 72 小时，请核对交易日期。'
+function extra(){
+ let s=S[key]
+ $('analysis').innerHTML='RSI 14　<b>'+money(s.rsi)+'</b>　ATR 14 / 收盘　<b>'+money(s.atr)+'%</b><br>20 日最大回撤　'+pct(s.dd)+'　MA20　'+money(s.ma20)+'<br>前 20 日最高　'+money(s.prior)+'　'+(s.breakout?'放量突破':'距前高 '+pct((s.p/s.prior-1)*100))
+ $('star').innerText=stars.has(key)?'★ 移出自选':'☆ 加入自选'
+ $('sec').href='https://www.sec.gov/edgar/search/#/q='+key
+ $('notetitle').innerText=key+' · 私人复盘草稿'
+ $('memo').value=get('memo:'+key)
+ $('saved').innerText='仅此浏览器保存 · 不公开'
+}
+$('memo').oninput=()=>{$('saved').innerText=put('memo:'+key,$('memo').value)?'已保存到此浏览器':'存储不可用，请导出后再切换'}
+$('exportNote').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('memo').value],{type:'text/plain'}));a.download=key+'-note.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('posts').innerHTML=D.posts.map(p=>'<small>'+E(p.date)+'</small><b>'+E(p.title)+'</b><p>'+E(p.body)+'</p>'+p.symbols.filter(t=>keys.includes(t)).map(t=>'<button onclick="choose(\''+t+'\')">'+t+'</button>').join(' ')+'<hr style="border:0;border-top:1px solid #22354a">').join('')
+if(/^https?:$/.test(location.protocol))setInterval(async()=>{try{let r=await fetch('./version.json',{cache:'no-store'});if(r.ok&&(await r.json()).version!==D.version)$('alert').innerHTML='有更新可用　<button onclick="location.reload()">加载新版</button>'}catch{}},300000)
+
+render()
+</script></html>
